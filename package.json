@@ -1,0 +1,17 @@
+{
+  "name": "lumen-cursor-fx",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "electron": "^45.6.1",
+    "uiohook-napi": "^1.5.5"
+  }
+}
