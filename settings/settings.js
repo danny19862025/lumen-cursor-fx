@@ -9,7 +9,8 @@
   // Replace these with your real links.
   const LINKS = {
     github: 'https://github.com/danny19862025/lumen-cursor-fx',
-    coffee: 'https://buymeacoffee.com/',
+    coffee: 'https://buymeacoffee.com/danny1986',
+    archeasy: 'https://github.com/danny19862025/ArchEasy',
   };
   let S = null, LOOKS = P.LOOKS, hookOk = true, page = 'home';
   const syncers = [];
@@ -225,7 +226,7 @@
     } },
     about: { label: 'About', icon: 'about', render() {
       const links = h(`<div class="links"></div>`);
-      for (const [label, url, icon, cls] of [['GitHub repo', LINKS.github, 'github', ''], ['Buy me a coffee', LINKS.coffee, 'coffee', 'coffee']]) {
+      for (const [label, url, icon, cls] of [['GitHub repo', LINKS.github, 'github', ''], ['ArchEasy', LINKS.archeasy, 'github', ''], ['Buy me a coffee', LINKS.coffee, 'coffee', 'coffee']]) {
         const b = h(`<button class="btn ${cls}">${svg(icon)}${label}</button>`);
         b.onclick = () => api.openUrl && api.openUrl(url);
         links.append(b);
