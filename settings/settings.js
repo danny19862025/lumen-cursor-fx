@@ -8,7 +8,7 @@
 
   // Replace these with your real links.
   const LINKS = {
-    github: 'https://github.com/',
+    github: 'https://github.com/danny19862025/lumen-cursor-fx',
     coffee: 'https://buymeacoffee.com/',
   };
   let S = null, LOOKS = P.LOOKS, hookOk = true, page = 'home';
