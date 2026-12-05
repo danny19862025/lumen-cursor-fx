@@ -14,10 +14,20 @@
     return b;
   };
 
-  let state = merge(clone(P.DEFAULTS), {
-    look: 'aurora',
-    ...clone(P.LOOKS.aurora.settings),
-  });
+  function buildLookState(key) {
+    const L = P.LOOKS[key] || P.LOOKS.aurora;
+    const s = merge(clone(P.DEFAULTS), { enabled: true, look: key, ...clone(L.settings) });
+    // Keep page-wide cursor effects subtle and tasteful; users can still crank sliders in Live Studio
+    s.trails.width = Math.min(7, Math.max(3.5, Math.round((s.trails.width || 14) * 0.42 * 2) / 2));
+    s.trails.linger = Math.min(0.45, Number(((s.trails.linger || 0.7) * 0.45).toFixed(2)));
+    s.trails.density = Number(((s.trails.density || 1) * 0.5).toFixed(2));
+    s.clicks.size = Number(((s.clicks.size || 1) * 0.65).toFixed(2));
+    s.clicks.intensity = Number(((s.clicks.intensity || 1) * 0.6).toFixed(2));
+    s.ambient.amount = Number(((s.ambient.amount || 1) * 0.55).toFixed(2));
+    return s;
+  }
+
+  let state = buildLookState('aurora');
   let currentTab = 'looks';
   let clickSide = 'left';
 
@@ -54,17 +64,12 @@
   }
 
   function applyLook(key, burstCenter = false) {
-    const L = P.LOOKS[key];
-    if (!L) return;
-    state = merge(clone(P.DEFAULTS), {
-      enabled: true,
-      look: key,
-      ...clone(L.settings),
-    });
+    if (!P.LOOKS[key]) return;
+    state = buildLookState(key);
     pushState();
     renderStudioPanel();
     if (burstCenter) {
-      FX.triggerStyle(state.clicks.left === 'none' ? 'ripple' : state.clicks.left, window.innerWidth / 2, window.innerHeight * 0.45, 1.25);
+      FX.triggerStyle(state.clicks.left === 'none' ? 'ripple' : state.clicks.left, window.innerWidth / 2, window.innerHeight * 0.45, 0.9);
     }
   }
 
@@ -90,7 +95,7 @@
     document.body.classList.add('revealed');
     if (!reducedMotion && state.enabled) {
       setTimeout(() => {
-        FX.triggerStyle('shockwave', window.innerWidth / 2, window.innerHeight * 0.36, 1.35);
+        FX.triggerStyle('ripple', window.innerWidth / 2, window.innerHeight * 0.36, 0.95);
       }, 120);
     }
   }
@@ -196,8 +201,15 @@
   // ---------- Interactive Live Studio ----------
   const studioPanel = document.getElementById('studioPanel');
   const arenaPad = document.getElementById('arenaPad');
+  const playgroundSection = document.getElementById('playground');
   if (arenaPad) {
     arenaPad.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  if (playgroundSection) {
+    playgroundSection.addEventListener('mouseenter', () => document.body.classList.add('fx-boost'));
+    playgroundSection.addEventListener('mouseleave', () => {
+      if (!FX.isDemo()) document.body.classList.remove('fx-boost');
+    });
   }
 
   function renderStudioPanel() {
@@ -284,7 +296,7 @@
 
       const sliders = document.createElement('div');
       sliders.className = 'sliders-row';
-      sliders.appendChild(makeSlider('Trail Width', state.trails.width, 4, 34, 1, (v) => `${v} px`, (v) => {
+      sliders.appendChild(makeSlider('Trail Width', state.trails.width, 2, 34, 0.5, (v) => `${v} px`, (v) => {
         state.trails.width = v; pushState();
       }));
       sliders.appendChild(makeSlider('Linger Time', state.trails.linger, 0.2, 2.4, 0.05, (v) => `${v.toFixed(2)} s`, (v) => {
@@ -404,8 +416,17 @@
   function runDemo() {
     state.enabled = true;
     pushState();
-    if (FX.isDemo()) FX.stopDemo();
-    else FX.demo({ dur: 8.5, every: 0.72 });
+    if (FX.isDemo()) {
+      FX.stopDemo();
+      document.body.classList.remove('fx-boost');
+    } else {
+      document.body.classList.add('fx-boost');
+      FX.demo({
+        dur: 8.5,
+        every: 0.78,
+        onEnd: () => document.body.classList.remove('fx-boost'),
+      });
+    }
   }
 
   ['navDemoBtn', 'heroDemoBtn', 'studioDemoBtn'].forEach((id) => {

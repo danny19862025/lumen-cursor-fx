@@ -127,6 +127,9 @@
     const btn = e.button === 2 ? 2 : e.button === 1 ? 3 : 1;
     held[btn] = true;
     setCursor(e.clientX, e.clientY);
+    // Keep normal UI clicks clean; buttons/tiles trigger their own intentional previews
+    const interactive = e.target && e.target.closest && e.target.closest('a, button, input, summary, .fx-dock');
+    if (interactive) return;
     onClick(btn, e.clientX, e.clientY);
   }, { passive: true });
 
@@ -574,7 +577,7 @@
       const linger = tr.style === 'neon' ? tr.linger * 2 : tr.linger;
       const baseW = tr.style === 'comet' ? tr.width * 0.6 : tr.style === 'neon' ? tr.width * 0.55 : tr.width;
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      const passes = S.performance.glow ? (tr.style === 'neon' ? [[3.2, 0.12], [1.6, 0.35], [0.45, 1]] : [[2.2, 0.18], [1, 0.9]]) : [[1, 1]];
+      const passes = S.performance.glow ? (tr.style === 'neon' ? [[2.4, 0.08], [1.3, 0.24], [0.45, 0.8]] : [[1.8, 0.11], [0.9, 0.68]]) : [[1, 0.75]];
       for (const [wm, am] of passes) {
         for (let i = 1; i < pts.length; i++) {
           const a = pts[i - 1], b = pts[i];

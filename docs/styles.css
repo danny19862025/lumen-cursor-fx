@@ -47,7 +47,10 @@ code, pre, kbd { font-family: "JetBrains Mono", Consolas, monospace; }
   height: 100vh;
   pointer-events: none;
   z-index: 900;
+  opacity: 0.48;
+  transition: opacity 0.35s ease;
 }
+body.fx-boost #lumen-canvas { opacity: 0.92; }
 
 /* Scroll Progress Bar */
 .scroll-progress {
