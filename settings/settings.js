@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const P = window.LUMEN_PRESETS;
-  const api = window.lumen || { // fallback so the page can be previewed in a browser
+  const api = window.lumen || (window.parent !== window && window.parent.lumenStage) || { // fallback so the page can be previewed in a browser
     getSettings: async () => ({ settings: structuredClone(P.DEFAULTS), looks: P.LOOKS, hookOk: true }),
     setSettings: () => {}, applyLook: () => {}, reset: () => {}, demo: () => {}, win: () => {}, on: () => {},
   };
@@ -231,8 +231,24 @@
         b.onclick = () => api.openUrl && api.openUrl(url);
         links.append(b);
       }
-      return [card(null, null, h(`<div class="about"><h3>Lumen Cursor FX</h3><p class="byline">Created by <b>Danny Rudd</b> · v1.0.0</p><p>Click effects, trails, ambient particles, companions, a spotlight and a magnifier, drawn on a transparent click-through layer above every app.</p><p>Close this window to keep effects running from the tray. Quit from the tray icon.</p></div>`), links,
-        (() => { const b = h(`<button class="btn">Quit Lumen</button>`); b.onclick = () => api.quit && api.quit(); return b; })())];
+      const upd = h(`<div class="line"><div class="lt"><b>Updates</b><small class="upd-status">Check GitHub for a newer version</small></div></div>`);
+      const ub = h(`<button class="btn primary">Check for updates</button>`);
+      const status = upd.querySelector('.upd-status');
+      ub.onclick = async () => {
+        if (ub.dataset.url) return api.openUrl(ub.dataset.url);
+        if (!api.checkUpdate) { status.textContent = 'Update check is only available in the app'; return; }
+        ub.disabled = true; ub.textContent = 'Checking…';
+        const r = await api.checkUpdate();
+        ub.disabled = false; ub.textContent = 'Check again';
+        if (!r.ok) status.textContent = `Couldn't check: ${r.error}`;
+        else if (r.upToDate) status.textContent = `You're up to date · v${r.current}${r.note ? ` (${r.note})` : ''}`;
+        else { status.innerHTML = `<b style="color:#2fdc8b">v${r.latest} is available</b> · you have v${r.current}`; ub.textContent = `Download v${r.latest}`; ub.dataset.url = r.url; }
+      };
+      upd.append(ub);
+      const about = card(null, null, h(`<div class="about"><h3>Lumen Cursor FX</h3><p class="byline">Created by <b>Danny Rudd</b> · <span class="ver">v1.0.0</span></p><p>Click effects, trails, ambient particles, companions, a spotlight and a magnifier, drawn on a transparent click-through layer above every app.</p><p>Close this window to keep effects running from the tray. Quit from the tray icon.</p></div>`), links, upd,
+        (() => { const b = h(`<button class="btn">Quit Lumen</button>`); b.onclick = () => api.quit && api.quit(); return b; })());
+      if (api.version) api.version().then((v) => { about.querySelector('.ver').textContent = 'v' + v; });
+      return [about];
     } },
   };
 

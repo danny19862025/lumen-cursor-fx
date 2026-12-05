@@ -1,17 +1,73 @@
 {
   "name": "lumen-cursor-fx",
   "version": "1.0.0",
-  "description": "",
+  "description": "System-wide cursor effects for Windows: click bursts, trails, ambient particles, spotlight and magnifier.",
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist": "electron-builder --win",
+    "capture": "electron tools/capture.js"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Danny Rudd",
+  "license": "MIT",
   "type": "commonjs",
   "dependencies": {
-    "electron": "^45.6.1",
     "uiohook-napi": "^1.5.5"
+  },
+  "devDependencies": {
+    "electron-builder": "^26.18.0",
+    "electron": "^45.6.1"
+  },
+  "productName": "Lumen Cursor FX",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/danny19862025/lumen-cursor-fx.git"
+  },
+  "build": {
+    "appId": "com.dannyrudd.lumen",
+    "productName": "Lumen Cursor FX",
+    "files": [
+      "main.js",
+      "preload.js",
+      "overlay/**",
+      "settings/**",
+      "shared/**",
+      "assets/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "artifactName": "Lumen-Cursor-FX-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "Lumen-Cursor-FX-${version}-portable.exe"
+    },
+    "npmRebuild": false,
+    "asarUnpack": [
+      "node_modules/uiohook-napi/**"
+    ]
   }
 }

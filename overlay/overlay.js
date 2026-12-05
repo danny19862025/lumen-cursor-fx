@@ -786,10 +786,10 @@
   }
 
   // ---------------- demo ----------------
-  function startDemo() {
+  function startDemo(opts = {}) {
     if (!IS_PRIMARY && api) return;
     const styles = ['ripple', 'firework', 'lightning', 'confetti', 'comic', 'splash', 'hearts', 'shockwave', 'sparkle', 'blackhole'];
-    demo = { t: 0, next: 0.5, i: 0, dur: 9, styles };
+    demo = { t: demo && opts.keepPath ? demo.t : 0, next: demo && opts.keepPath ? demo.t + 0.3 : 0.5, i: 0, dur: (demo && opts.keepPath ? demo.t : 0) + (opts.dur || 9), styles, useLook: !!opts.useLook, every: opts.every || 0.85 };
   }
   function updateDemo(dt) {
     if (!demo) return;
@@ -797,8 +797,10 @@
     const t = demo.t, cx = W / 2, cy = H / 2;
     setCursor(cx + Math.sin(t * 1.3) * W * 0.32, cy + Math.sin(t * 2.1 + 0.6) * H * 0.28);
     if (t > demo.next) {
-      demo.next += 0.85;
-      const st = demo.styles[demo.i++ % demo.styles.length];
+      demo.next += demo.every;
+      let st = demo.useLook ? (demo.i++ % 2 ? S.clicks.right : S.clicks.left) : demo.styles[demo.i++ % demo.styles.length];
+      if (!CLICKS[st]) st = pick(RANDOM_POOL);
+      held[1] = true; setTimeout(() => (held[1] = false), 140);
       CLICKS[st](cur.tx, cur.ty, S.clicks.size, colorsFor(S.clicks), S.clicks.intensity);
       impulse(cur.tx, cur.ty, 240, 700, amb);
     }
@@ -847,6 +849,11 @@
     drawFocus();
     ctx.globalCompositeOperation = 'source-over';
     drawMagnifier();
+    if (!api && demo) { // preview/showcase: draw a pointer so the fake cursor is visible
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+      arrow(cur.x, cur.y, 1.5); ctx.fillStyle = '#fff'; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore();
+    }
     ctx.globalAlpha = 1;
   }
   requestAnimationFrame(frame);
@@ -865,6 +872,6 @@
   } else {
     // browser preview: expose for testing
     window.lumenPreview = { set: (s) => onSettings({ ...S, ...s }), get: () => S, demo: startDemo, click: onClick };
-    document.body.style.background = 'radial-gradient(ellipse at 30% 20%, #1b2a6b 0%, #0a0f2a 45%, #05060f 100%)';
+    if (window.top === window) document.body.style.background = 'radial-gradient(ellipse at 30% 20%, #1b2a6b 0%, #0a0f2a 45%, #05060f 100%)';
   }
 })();

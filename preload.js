@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('lumen', {
   win: (cmd) => ipcRenderer.send('win', cmd),
   quit: () => ipcRenderer.send('quit'),
   openUrl: (url) => ipcRenderer.send('open-url', url),
+  checkUpdate: () => ipcRenderer.invoke('check-update'),
+  version: () => ipcRenderer.invoke('app-version'),
   screenSource: (displayId) => ipcRenderer.invoke('screen-source', displayId),
   setCaptureExclusion: (on) => ipcRenderer.send('capture-exclusion', on),
   on: (channel, cb) => {

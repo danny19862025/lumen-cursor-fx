@@ -1,5 +1,5 @@
 // Lumen — system-wide cursor effects for Windows (Electron)
-const { app, BrowserWindow, screen, ipcMain, globalShortcut, Tray, Menu, nativeImage, desktopCapturer, shell } = require('electron');
+const { app, BrowserWindow, screen, ipcMain, globalShortcut, Tray, Menu, nativeImage, desktopCapturer, shell, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { DEFAULTS, LOOKS } = require('./shared/presets');
@@ -128,7 +128,7 @@ function startHook() {
   uIOhook.on('mousedown', (e) => send('down', e));
   uIOhook.on('mouseup', (e) => send('up', e));
   uIOhook.on('wheel', (e) => send('wheel', e));
-  uIOhook.start();
+  try { uIOhook.start(); } catch (e) { console.error('mouse hook failed:', e.message); uIOhook = null; }
 }
 
 // ---------- IPC ----------
@@ -153,7 +153,25 @@ ipcMain.on('win', (_e, cmd) => {
   if (cmd === 'max') settingsWin.isMaximized() ? settingsWin.unmaximize() : settingsWin.maximize();
 });
 ipcMain.on('quit', () => app.quit());
-ipcMain.on('open-url', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
+const REPO = 'danny19862025/lumen-cursor-fx';
+const newer = (a, b) => { // is version a > b
+  const pa = a.split('.').map(Number), pb = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+  return false;
+};
+ipcMain.handle('check-update', async () => {
+  const current = app.getVersion();
+  try {
+    const r = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'lumen-cursor-fx' } });
+    if (r.status === 404) return { ok: true, current, latest: current, upToDate: true, note: 'No releases published yet' };
+    if (!r.ok) return { ok: false, current, error: `GitHub returned ${r.status}` };
+    const j = await r.json();
+    const latest = String(j.tag_name || '').replace(/^v/i, '');
+    return { ok: true, current, latest, upToDate: !newer(latest, current), url: j.html_url };
+  } catch (e) { return { ok: false, current, error: 'No internet connection' }; }
+});
+ipcMain.handle('app-version', () => app.getVersion());
+ipcMain.on('open-url',(_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 ipcMain.handle('screen-source', async (_e, displayId) => {
   const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } });
   const s = sources.find((x) => String(x.display_id) === String(displayId)) || sources[0];
