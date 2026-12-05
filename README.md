@@ -7,7 +7,7 @@
 **Make every click feel alive.**
 System-wide cursor effects for Windows: click bursts, glowing trails, ambient particles, little companions, a spotlight and a magnifier, drawn over every app.
 
-[**Download for Windows**](https://github.com/danny19862025/lumen-cursor-fx/releases/latest) · [Watch the demo (MP4)](docs/demo.mp4) · [Buy me a coffee ☕](https://buymeacoffee.com/danny1986)
+[**Website & Live Demo**](https://danny19862025.github.io/lumen-cursor-fx/) · [**Download for Windows**](https://github.com/danny19862025/lumen-cursor-fx/releases/latest) · [Watch the demo (MP4)](docs/demo.mp4) · [Buy me a coffee ☕](https://buymeacoffee.com/danny1986)
 
 <img src="docs/demo.gif" width="100%" alt="Lumen Cursor FX demo: switching looks while click effects and trails play">
 

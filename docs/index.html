@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lumen Cursor FX — Make Every Click Feel Alive</title>
+  <meta name="description" content="System-wide cursor effects for Windows: 13 click bursts, 7 fluid trails, ambient particles, companions, spotlight, and a 3-mode magnifier drawn over every app.">
+  <meta name="theme-color" content="#05070e">
+  <meta property="og:title" content="Lumen Cursor FX — System-Wide Cursor Effects for Windows">
+  <meta property="og:description" content="Click bursts, glowing trails, ambient particles, companions, spotlight and a live magnifier — drawn on a GPU-accelerated click-through layer over every app.">
+  <meta property="og:image" content="home.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="intro-active">
+  <!-- Full-viewport live Lumen FX engine -->
+  <canvas id="lumen-canvas" aria-hidden="true"></canvas>
+
+  <!-- Scroll progress aura line -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Cinematic Intro Reveal Curtain -->
+  <div class="intro-curtain" id="introCurtain" aria-hidden="true">
+    <div class="intro-inner">
+      <svg class="intro-logo" viewBox="0 0 80 80">
+        <defs>
+          <linearGradient id="introGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#36e0ff"/>
+            <stop offset="100%" stop-color="#b14bff"/>
+          </linearGradient>
+        </defs>
+        <path class="intro-arc" d="M66 24A30 30 0 1 0 66 56" fill="none" stroke="url(#introGrad)" stroke-width="6.5" stroke-linecap="round"/>
+        <path class="intro-pointer" d="M30 22v36l10-10 7 14 6-2.8-6.8-13.6H60z" fill="#ffffff"/>
+        <circle class="intro-dot" cx="66" cy="18" r="4" fill="#ffffff"/>
+      </svg>
+      <div class="intro-wordmark">
+        <span>LUMEN</span><b>CURSOR FX</b>
+      </div>
+    </div>
+  </div>
+
+  <!-- Animated Fiber-Optic Aurora Backdrop -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-plane"></div>
+    <svg class="fiber-curves" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="curveA" x1="0" x2="1">
+          <stop offset="0%" stop-color="var(--theme-a)" stop-opacity="0"/>
+          <stop offset="50%" stop-color="var(--theme-a)" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="var(--theme-b)" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="curveB" x1="0" x2="1">
+          <stop offset="0%" stop-color="var(--theme-b)" stop-opacity="0"/>
+          <stop offset="55%" stop-color="var(--theme-b)" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="var(--theme-a)" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="curveGlow">
+          <feGaussianBlur stdDeviation="8"/>
+        </filter>
+      </defs>
+      <g fill="none" stroke-linecap="round">
+        <path class="fiber-path p1" d="M-140 360 C 320 90, 740 50, 1220 -60" stroke="url(#curveA)" stroke-width="12" filter="url(#curveGlow)"/>
+        <path class="fiber-path p1" d="M-140 360 C 320 90, 740 50, 1220 -60" stroke="url(#curveA)" stroke-width="2"/>
+        <path class="fiber-path p2" d="M840 1160 C 1280 740, 1620 620, 2060 560" stroke="url(#curveB)" stroke-width="14" filter="url(#curveGlow)"/>
+        <path class="fiber-path p2" d="M840 1160 C 1280 740, 1620 620, 2060 560" stroke="url(#curveB)" stroke-width="2.4"/>
+        <path class="fiber-path p3" d="M1080 1180 C 1450 860, 1740 780, 2080 740" stroke="url(#curveB)" stroke-width="1.6" opacity="0.55"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Navigation -->
+  <header class="nav-wrap" id="navbar">
+    <nav class="nav container">
+      <a class="brand" href="#top" aria-label="Lumen Cursor FX Home">
+        <svg class="brand-logo" viewBox="0 0 40 40" aria-hidden="true">
+          <defs>
+            <linearGradient id="navLg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#36e0ff"/>
+              <stop offset="100%" stop-color="#b14bff"/>
+            </linearGradient>
+          </defs>
+          <path d="M33 12A15 15 0 1 0 33 28" fill="none" stroke="url(#navLg)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M15 11v18l5-5 3.5 7 3-1.4-3.4-6.8H30z" fill="#fff"/>
+          <circle cx="33" cy="9" r="2" fill="#fff"/>
+        </svg>
+        <span class="brand-text"><strong>Lumen</strong><em>Cursor FX</em></span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="#playground">Live Studio</a>
+        <a href="#features">Features</a>
+        <a href="#gallery">Screens</a>
+        <a href="#hotkeys">Hotkeys</a>
+        <a href="#download">Download</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-sm" id="navDemoBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg>
+          <span>Play Demo</span>
+        </button>
+        <a class="btn btn-primary btn-sm" href="#download">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span class="release-version-label">Download v1.0.0</span>
+        </a>
+        <button class="nav-burger" id="navBurger" type="button" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <div class="eyebrow hero-stagger" style="--d:0.05s">
+            <span class="pulse-dot"></span>
+            <span id="releaseBadgeText">v1.0.0 · Windows 10 &amp; 11 (x64) · Free &amp; Open Source</span>
+          </div>
+
+          <h1 class="hero-title hero-stagger" style="--d:0.14s">
+            Make every click<br><span class="grad-text">feel alive.</span>
+          </h1>
+
+          <p class="hero-sub hero-stagger" style="--d:0.22s">
+            System-wide cursor effects for Windows. Glowing trails, 13 click bursts, interactive ambient worlds, companions, a presenter spotlight and a live magnifier — drawn on a GPU-accelerated click-through layer above every app.
+          </p>
+
+          <div class="hero-cta hero-stagger" style="--d:0.3s">
+            <a class="btn btn-primary btn-lg magnetic" id="heroInstallerBtn" href="https://github.com/danny19862025/lumen-cursor-fx/releases/download/v1.0.0/Lumen-Cursor-FX-Setup-1.0.0.exe">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg>
+              <span>
+                <strong>Download for Windows</strong>
+                <small id="heroInstallerMeta">Setup Installer · 116 MB · x64</small>
+              </span>
+            </a>
+
+            <a class="btn btn-glass btn-lg magnetic" id="heroPortableBtn" href="https://github.com/danny19862025/lumen-cursor-fx/releases/download/v1.0.0/Lumen-Cursor-FX-1.0.0-portable.exe">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              <span>
+                <strong>Portable .exe</strong>
+                <small id="heroPortableMeta">No install · 106 MB</small>
+              </span>
+            </a>
+
+            <button class="btn btn-outline btn-lg" id="heroDemoBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg>
+              <span>Run Live Demo</span>
+            </button>
+          </div>
+
+          <div class="hero-hint hero-stagger" style="--d:0.38s">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8z"/></svg>
+            <span><strong>Lumen's real engine is running right now on this page.</strong> Move your cursor and click anywhere — or jump into the Live Studio below.</span>
+          </div>
+        </div>
+
+        <!-- 3D Showcase Frame -->
+        <div class="hero-stage hero-stagger" style="--d:0.32s" id="heroStage">
+          <div class="stage-glow"></div>
+          <div class="window-shell" id="tiltFrame">
+            <div class="window-bar">
+              <div class="win-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="win-title">Lumen Cursor FX — Live Desktop Showcase</div>
+              <div class="win-pill">
+                <i></i><span>60+ FPS · GPU</span>
+              </div>
+            </div>
+            <div class="stage-media">
+              <video id="heroVideo" autoplay muted loop playsinline poster="home.png">
+                <source src="demo.mp4" type="video/mp4">
+              </video>
+              <div class="stage-overlay-controls">
+                <button class="media-btn" id="videoToggleBtn" type="button" aria-label="Pause demo video">
+                  <svg viewBox="0 0 24 24" id="videoToggleIcon"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" stroke="none"/></svg>
+                  <span>Pause Reel</span>
+                </button>
+                <a class="media-btn" href="#playground">
+                  <svg viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg>
+                  <span>Try Interactive Studio</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating Spec Chips -->
+          <div class="float-chip chip-tl">
+            <span class="chip-icon">⚡</span>
+            <div><b>Zero Click Latency</b><small>Click-through overlay</small></div>
+          </div>
+          <div class="float-chip chip-br">
+            <span class="chip-icon">🖥️</span>
+            <div><b>Multi-Monitor Native</b><small>1 canvas per display</small></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trust / Highlights Strip -->
+      <div class="container">
+        <div class="metrics-strip reveal">
+          <div class="metric">
+            <strong class="counter" data-target="9">0</strong>
+            <span>One-Click Looks</span>
+          </div>
+          <div class="metric">
+            <strong class="counter" data-target="13">0</strong>
+            <span>Click Effects</span>
+          </div>
+          <div class="metric">
+            <strong class="counter" data-target="7">0</strong>
+            <span>Fluid &amp; Particle Trails</span>
+          </div>
+          <div class="metric">
+            <strong class="counter" data-target="6">0</strong>
+            <span>Ambient Worlds</span>
+          </div>
+          <div class="metric">
+            <strong class="counter" data-target="12000" data-suffix="+">0</strong>
+            <span>Particle Budget</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE LIVE STUDIO / PLAYGROUND -->
+    <section class="section playground-section" id="playground">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="kicker">Interactive Live Studio</span>
+          <h2>Test every look and effect <span class="grad-text">right here.</span></h2>
+          <p>Switch presets, fire click bursts, carve through fluid trails, summon a Wisp companion, or test Focus Spotlight — powered by Lumen's actual rendering engine.</p>
+        </div>
+
+        <div class="studio-shell reveal">
+          <!-- Studio Header -->
+          <div class="studio-top">
+            <div class="studio-brand">
+              <span class="live-dot"></span>
+              <strong>Lumen Live Engine</strong>
+              <span class="studio-tag" id="studioActiveLook">Aurora</span>
+            </div>
+            <div class="studio-telemetry">
+              <span><b id="statFps">60</b> FPS</span>
+              <span class="sep">·</span>
+              <span><b id="statParticles">0</b> particles</span>
+            </div>
+            <div class="studio-top-actions">
+              <button class="btn btn-primary btn-xs" id="surpriseBtn" type="button">
+                <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                <span>Surprise Me</span>
+              </button>
+              <button class="btn btn-ghost btn-xs" id="studioDemoBtn" type="button">
+                <svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg>
+                <span>Auto Demo</span>
+              </button>
+              <button class="btn btn-ghost btn-xs" id="studioResetBtn" type="button">Reset</button>
+            </div>
+          </div>
+
+          <div class="studio-body">
+            <!-- Left Sidebar Tabs -->
+            <aside class="studio-nav" role="tablist" aria-label="Lumen Studio Categories">
+              <button class="studio-tab active" data-tab="looks" role="tab" aria-selected="true" type="button">
+                <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                <span>9 Looks</span>
+              </button>
+              <button class="studio-tab" data-tab="clicks" role="tab" aria-selected="false" type="button">
+                <svg viewBox="0 0 24 24"><path d="M9 9l11 4-5 1.5L13 20z"/><path d="M5 3v3M2 6h3M3.5 3.5l2 2M9 2v2"/></svg>
+                <span>Click FX</span>
+              </button>
+              <button class="studio-tab" data-tab="trails" role="tab" aria-selected="false" type="button">
+                <svg viewBox="0 0 24 24"><path d="M4 20c4-1 6-5 8-9s5-7 8-7"/><circle cx="19.5" cy="4.5" r="1.5"/></svg>
+                <span>Trails</span>
+              </button>
+              <button class="studio-tab" data-tab="ambient" role="tab" aria-selected="false" type="button">
+                <svg viewBox="0 0 24 24"><path d="M7 17a4 4 0 0 1 0-8 6 6 0 0 1 11.3 1.5A3.5 3.5 0 0 1 17.5 17z"/><path d="M8 20h.01M12 21h.01M16 20h.01"/></svg>
+                <span>Ambient</span>
+              </button>
+              <button class="studio-tab" data-tab="focus" role="tab" aria-selected="false" type="button">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+                <span>Focus</span>
+              </button>
+            </aside>
+
+            <!-- Studio Control Panel -->
+            <div class="studio-controls">
+              <!-- Interactive Canvas Pad -->
+              <div class="arena-pad" id="arenaPad">
+                <div class="arena-grid"></div>
+                <div class="arena-label">
+                  <span class="arena-badge">INTERACTIVE SANDBOX</span>
+                  <p><strong>Left-click</strong> for <code id="arenaLeftName">Ripple</code> · <strong>Right-click</strong> for <code id="arenaRightName">Shockwave</code> · Sweep across to stir trails &amp; particles</p>
+                </div>
+              </div>
+
+              <!-- Dynamic Tab Content -->
+              <div class="studio-panel" id="studioPanel"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES BENTO GRID -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="kicker">Every Detail Crafted</span>
+          <h2>One overlay. <span class="grad-text">Infinite personality.</span></h2>
+          <p>Whether you want calm minimalist rings for client demos, cosmic black holes for streaming, or snow parting around your cursor while you work.</p>
+        </div>
+
+        <div class="bento">
+          <!-- Card 1: Clicks -->
+          <article class="bento-card bento-wide reveal glow-card">
+            <div class="bento-head">
+              <span class="bento-badge">13 CLICK STYLES</span>
+              <h3>Independent Left &amp; Right Click FX</h3>
+              <p>Pair glowing Ripples on left-click with a gravity-warping Black Hole, Forked Lightning, Comic <em>POW!</em> bursts, Confetti, Ink Splash, or Bouncy Hearts on right-click.</p>
+            </div>
+            <div class="click-pills" id="featureClickPills">
+              <button class="fx-pill" data-burst="ripple" type="button">Ripple</button>
+              <button class="fx-pill" data-burst="firework" type="button">Firework</button>
+              <button class="fx-pill" data-burst="lightning" type="button">Lightning</button>
+              <button class="fx-pill" data-burst="blackhole" type="button">Black Hole</button>
+              <button class="fx-pill" data-burst="comic" type="button">Comic POW!</button>
+              <button class="fx-pill" data-burst="confetti" type="button">Confetti</button>
+              <button class="fx-pill" data-burst="splash" type="button">Ink Splash</button>
+              <button class="fx-pill" data-burst="hearts" type="button">Hearts</button>
+              <button class="fx-pill" data-burst="shockwave" type="button">Shockwave</button>
+              <button class="fx-pill" data-burst="sparkle" type="button">Sparkle</button>
+            </div>
+            <div class="bento-foot-hint">Click any chip above to fire that effect live ↗</div>
+          </article>
+
+          <!-- Card 2: Trails -->
+          <article class="bento-card reveal glow-card">
+            <span class="bento-badge">7 TRAIL ENGINES</span>
+            <h3>Physics-Driven Trails</h3>
+            <p>Glide with silky gradient Ribbons, long-exposure Neon light-painting, blazing Comets, twinkling Stardust, Ghost cursors — or interactive <strong>Drift</strong> and <strong>Smoke</strong> particles you physically carve through.</p>
+            <div class="mini-visual trail-visual" aria-hidden="true">
+              <svg viewBox="0 0 280 96" fill="none">
+                <defs>
+                  <linearGradient id="trGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#7b5cff" stop-opacity="0"/>
+                    <stop offset="55%" stop-color="#4fc3ff" stop-opacity="0.9"/>
+                    <stop offset="100%" stop-color="#ffffff"/>
+                  </linearGradient>
+                </defs>
+                <path class="anim-trail-glow" d="M16 74 C 72 16, 126 88, 186 38 S 246 18, 264 26" stroke="url(#trGrad)" stroke-width="14" stroke-linecap="round" opacity="0.28"/>
+                <path class="anim-trail-line" d="M16 74 C 72 16, 126 88, 186 38 S 246 18, 264 26" stroke="url(#trGrad)" stroke-width="4.5" stroke-linecap="round"/>
+                <circle class="anim-trail-head" cx="264" cy="26" r="6" fill="#ffffff"/>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Card 3: Ambient & Companions -->
+          <article class="bento-card reveal glow-card">
+            <span class="bento-badge">AMBIENT + COMPANIONS</span>
+            <h3>A Living Desktop</h3>
+            <p>Drift Snowfall, Sakura petals, Fireflies, Stardust, or poppable Bubbles across every monitor. Add a blinking <strong>Wisp</strong> or orbiting <strong>Firefly Swarm</strong> that hops and scatters whenever you click.</p>
+            <div class="companion-tags">
+              <span>❄️ Snowfall</span>
+              <span>🌸 Sakura</span>
+              <span>✨ Fireflies</span>
+              <span>🫧 Poppable Bubbles</span>
+              <span>👻 Friendly Wisp</span>
+            </div>
+          </article>
+
+          <!-- Card 4: 3-Mode Magnifier -->
+          <article class="bento-card bento-wide reveal glow-card">
+            <div class="magnifier-split">
+              <div>
+                <span class="bento-badge">3-MODE MAGNIFIER</span>
+                <h3>Zoom In With Precision</h3>
+                <p>Toggle a crystal-clear magnifying lens over anything on Windows with <code>Ctrl + Alt + M</code>. Switch between a glassy <strong>Lens</strong>, fisheye <strong>Bubble</strong>, or a designer's <strong>Pixel Loupe</strong> with a pixel grid and live HEX/RGB color readout.</p>
+                <div class="mag-mode-chips" id="magModeChips">
+                  <button class="mag-chip active" data-mag="lens" type="button">Glassy Lens</button>
+                  <button class="mag-chip" data-mag="bubble" type="button">Fisheye Bubble</button>
+                  <button class="mag-chip" data-mag="pixel" type="button">Pixel Loupe</button>
+                </div>
+              </div>
+              <div class="mag-preview" id="magPreview" data-mode="lens">
+                <div class="mag-bg-code">
+                  <span>const</span> aura = <em>"#36E0FF"</em>;<br>
+                  <span>render</span>(canvas, <em>144fps</em>);<br>
+                  <span>glow</span>(x, y, <em>radius</em>);
+                </div>
+                <div class="mag-lens-ring">
+                  <div class="mag-lens-inner">
+                    <div class="mag-pixel-grid"></div>
+                    <div class="mag-zoomed-text">36E0FF</div>
+                    <div class="mag-reticle"></div>
+                  </div>
+                  <div class="mag-hex-pill">
+                    <i style="background:#36e0ff"></i>
+                    <span>#36E0FF · 54,224,255</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 5: Focus & Streamer -->
+          <article class="bento-card reveal glow-card">
+            <span class="bento-badge">STREAM &amp; PRESENT</span>
+            <h3>Focus &amp; Presenter Tools</h3>
+            <p>Dim the entire desktop except a crisp <strong>Spotlight</strong> around your cursor, add a soft <strong>Cursor Halo</strong>, show live <strong>Click Rings</strong> while buttons are held, or align layouts with a full-screen <strong>Crosshair</strong>.</p>
+          </article>
+
+          <!-- Card 6: Performance -->
+          <article class="bento-card reveal glow-card">
+            <span class="bento-badge">GPU LIGHTWEIGHT</span>
+            <h3>Built to Stay Out of Your Way</h3>
+            <p>Transparent, always-on-top, click-through overlay per display. Cap frame rate (Display / 144 / 60 / 30 FPS), tune particle budgets, and minimize quietly to the Windows system tray.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- REAL APP SCREENSHOT GALLERY -->
+    <section class="section gallery-section" id="gallery">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="kicker">Inside the App</span>
+          <h2>Clean dark UI. <span class="grad-text">Zero clutter.</span></h2>
+          <p>Every effect updates live as you tweak sliders. Close the window to keep effects running silently from the Windows system tray.</p>
+        </div>
+
+        <div class="gallery-wrap reveal">
+          <div class="gallery-tabs" id="galleryTabs" role="tablist">
+            <button class="g-tab active" data-img="home.png" data-caption="Home — Switch between 9 handcrafted looks or roll Surprise Me." type="button">Home &amp; Looks</button>
+            <button class="g-tab" data-img="clicks.png" data-caption="Clicks — Configure separate left and right click effects, size, intensity, and palette." type="button">Click Effects</button>
+            <button class="g-tab" data-img="trails.png" data-caption="Trails — Fine-tune width, linger time, density, and interactive particle pushing." type="button">Trails</button>
+            <button class="g-tab" data-img="ambient.png" data-caption="Ambient — Screen-wide snow, sakura, fireflies, bubbles, and Wisp or Swarm companions." type="button">Ambient &amp; Wisp</button>
+            <button class="g-tab" data-img="focus.png" data-caption="Focus — Spotlight dim overlay, cursor halo, held click rings, and full-screen crosshair." type="button">Focus Tools</button>
+            <button class="g-tab" data-img="about.png" data-caption="About — Built-in update checker and quick links." type="button">About &amp; Updates</button>
+          </div>
+
+          <div class="gallery-stage">
+            <button class="gallery-image-btn" id="galleryZoomBtn" type="button" aria-label="Zoom screenshot">
+              <img id="galleryImg" src="home.png" alt="Lumen Cursor FX Home screenshot">
+              <span class="zoom-badge">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg>
+                Click to expand
+              </span>
+            </button>
+            <div class="gallery-caption" id="galleryCaption">Home — Switch between 9 handcrafted looks or roll Surprise Me.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE GLOBAL HOTKEYS -->
+    <section class="section" id="hotkeys">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="kicker">Instant Control Anywhere</span>
+          <h2>Global hotkeys that work <span class="grad-text">in every app.</span></h2>
+          <p>Remap any shortcut inside Lumen. Click any card below to preview its action live on this page.</p>
+        </div>
+
+        <div class="hotkey-grid reveal">
+          <button class="hotkey-card glow-card" data-hotkey="toggle" type="button">
+            <div class="keys"><kbd>Ctrl</kbd><span>+</span><kbd>Alt</kbd><span>+</span><kbd class="key-accent">E</kbd></div>
+            <h3>Effects On / Off</h3>
+            <p>Pause or resume every overlay effect instantly from any window.</p>
+            <span class="hk-try">Click to toggle live FX →</span>
+          </button>
+
+          <button class="hotkey-card glow-card" data-hotkey="spotlight" type="button">
+            <div class="keys"><kbd>Ctrl</kbd><span>+</span><kbd>Alt</kbd><span>+</span><kbd class="key-accent">S</kbd></div>
+            <h3>Spotlight</h3>
+            <p>Dim the entire screen except a clean circle around your cursor.</p>
+            <span class="hk-try">Click to preview Spotlight →</span>
+          </button>
+
+          <button class="hotkey-card glow-card" data-hotkey="magnifier" type="button">
+            <div class="keys"><kbd>Ctrl</kbd><span>+</span><kbd>Alt</kbd><span>+</span><kbd class="key-accent">M</kbd></div>
+            <h3>Magnifier Lens</h3>
+            <p>Pop open the Lens, Fisheye Bubble, or Pixel Loupe up to 6× zoom.</p>
+            <span class="hk-try">Jump to Magnifier preview →</span>
+          </button>
+
+          <button class="hotkey-card glow-card" data-hotkey="demo" type="button">
+            <div class="keys"><kbd>Ctrl</kbd><span>+</span><kbd>Alt</kbd><span>+</span><kbd class="key-accent">D</kbd></div>
+            <h3>Play Demo</h3>
+            <p>Launch the automated showcase swirl across your primary display.</p>
+            <span class="hk-try">Click to launch live Demo →</span>
+          </button>
+
+          <button class="hotkey-card glow-card" data-hotkey="surprise" type="button">
+            <div class="keys"><kbd>Ctrl</kbd><span>+</span><kbd>Alt</kbd><span>+</span><kbd class="key-accent">R</kbd></div>
+            <h3>Surprise Me</h3>
+            <p>Jump straight into a random Look for instant desktop vibes.</p>
+            <span class="hk-try">Click to roll a random Look →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD & INSTALL SECTION -->
+    <section class="section download-section" id="download">
+      <div class="container">
+        <div class="download-card reveal">
+          <div class="download-glow"></div>
+          <div class="download-head">
+            <span class="kicker">Free &amp; Open Source · MIT License</span>
+            <h2>Ready to light up your <span class="grad-text">Windows desktop?</span></h2>
+            <p>Choose the standard installer for Start Menu &amp; desktop shortcuts, or grab the single-file portable executable that runs anywhere with zero setup.</p>
+          </div>
+
+          <div class="download-options">
+            <div class="dl-box dl-recommended">
+              <div class="dl-badge">RECOMMENDED</div>
+              <h3>Windows Setup Installer</h3>
+              <p>Guided NSIS setup wizard with custom install directory, Start Menu entry, and desktop shortcut.</p>
+              <div class="dl-file-meta">
+                <code id="dlSetupFilename">Lumen-Cursor-FX-Setup-1.0.0.exe</code>
+                <span id="dlSetupSize">116.3 MB · Windows 10/11 x64</span>
+              </div>
+              <a class="btn btn-primary btn-lg dl-btn" id="dlSetupLink" href="https://github.com/danny19862025/lumen-cursor-fx/releases/download/v1.0.0/Lumen-Cursor-FX-Setup-1.0.0.exe">
+                <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg>
+                <span>Download Setup (.exe)</span>
+              </a>
+            </div>
+
+            <div class="dl-box">
+              <div class="dl-badge dl-badge-muted">NO INSTALL</div>
+              <h3>Portable Executable</h3>
+              <p>Single self-contained executable. Double-click to run immediately from any folder or USB drive.</p>
+              <div class="dl-file-meta">
+                <code id="dlPortableFilename">Lumen-Cursor-FX-1.0.0-portable.exe</code>
+                <span id="dlPortableSize">105.7 MB · Windows 10/11 x64</span>
+              </div>
+              <a class="btn btn-glass btn-lg dl-btn" id="dlPortableLink" href="https://github.com/danny19862025/lumen-cursor-fx/releases/download/v1.0.0/Lumen-Cursor-FX-1.0.0-portable.exe">
+                <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg>
+                <span>Download Portable (.exe)</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="download-notes">
+            <div class="smartscreen-note">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4m0 4h.01"/></svg>
+              <div>
+                <strong>Windows SmartScreen tip:</strong> Because Lumen is an independent open-source project without a paid code-signing certificate yet, Windows may show a prompt on first launch. Click <strong>More info → Run anyway</strong>, or build directly from source below.
+              </div>
+            </div>
+
+            <details class="source-details">
+              <summary>Build from source or verify SHA-256 checksums</summary>
+              <div class="source-body">
+                <div class="code-box">
+                  <button class="copy-btn" id="copyBuildBtn" type="button">Copy</button>
+<pre><code>git clone https://github.com/danny19862025/lumen-cursor-fx.git
+cd lumen-cursor-fx
+npm install
+npm start       # run Lumen locally
+npm run dist    # build Setup &amp; Portable .exe into dist/</code></pre>
+                </div>
+                <div class="checksums">
+                  <div><strong>Setup SHA-256:</strong> <code id="shaSetup">da9cff2d3964e82cad4739e3173eae4263e5d4f8eb2cf696c84f0103237ba81c</code></div>
+                  <div><strong>Portable SHA-256:</strong> <code id="shaPortable">227c714044ccb101151801cb3b78d1cc10fcbb3cd704a084a7909e042134d637</code></div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="brand">
+          <svg class="brand-logo" viewBox="0 0 40 40" aria-hidden="true">
+            <defs>
+              <linearGradient id="footLg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#36e0ff"/>
+                <stop offset="100%" stop-color="#b14bff"/>
+              </linearGradient>
+            </defs>
+            <path d="M33 12A15 15 0 1 0 33 28" fill="none" stroke="url(#footLg)" stroke-width="4" stroke-linecap="round"/>
+            <path d="M15 11v18l5-5 3.5 7 3-1.4-3.4-6.8H30z" fill="#fff"/>
+            <circle cx="33" cy="9" r="2" fill="#fff"/>
+          </svg>
+          <span class="brand-text"><strong>Lumen</strong><em>Cursor FX</em></span>
+        </div>
+        <p>Created by <strong>Danny Rudd</strong>. Released under the MIT License for Windows 10 &amp; 11.</p>
+      </div>
+
+      <div class="footer-links">
+        <a href="https://github.com/danny19862025/lumen-cursor-fx" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://github.com/danny19862025/lumen-cursor-fx/releases/latest" target="_blank" rel="noopener">All Releases</a>
+        <a href="https://github.com/danny19862025/ArchEasy" target="_blank" rel="noopener">ArchEasy</a>
+        <a class="coffee-link" href="https://buymeacoffee.com/danny1986" target="_blank" rel="noopener">☕ Buy Me a Coffee</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Live FX Dock -->
+  <div class="fx-dock" id="fxDock" aria-label="Live Cursor FX Controls">
+    <span class="dock-dot" id="dockSwatch"></span>
+    <span class="dock-label" id="dockLookName">Aurora</span>
+    <button class="dock-btn" id="dockCycleBtn" type="button" title="Switch Look">Next Look</button>
+    <button class="dock-btn" id="dockPowerBtn" type="button" title="Toggle Live Effects">FX On</button>
+  </div>
+
+  <!-- Lightbox Modal for Screenshots -->
+  <div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog" aria-label="Screenshot preview">
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close preview">✕</button>
+    <img id="lightboxImg" src="" alt="Expanded Lumen screenshot">
+    <p id="lightboxCap"></p>
+  </div>
+
+  <script src="engine/presets.js"></script>
+  <script src="engine/lumen-fx.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>
