@@ -720,11 +720,12 @@
   const video = document.getElementById('v');
   const mag = { toggled: false, stream: null, starting: false, idle: 0, probe: null };
   async function startCapture() {
-    if (mag.stream || mag.starting || !api || !api.screenSource) return;
+    if (mag.stream || mag.starting || mag.unsupported || !api || !api.screenSource) return;
     mag.starting = true;
     try {
       api.setCaptureExclusion(true); // hide our own overlay from the capture
       const id = await api.screenSource(DISPLAY_ID);
+      if (!id) { mag.unsupported = true; mag.starting = false; api.setCaptureExclusion(false); return; } // Linux: KWin magnifier instead
       mag.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { mandatory: { chromeMediaSource: 'desktop', chromeMediaSourceId: id, maxFrameRate: 60 } } });
       video.srcObject = mag.stream; await video.play();
     } catch (e) { console.error('magnifier capture failed', e); api.setCaptureExclusion(false); }

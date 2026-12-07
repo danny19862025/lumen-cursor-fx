@@ -992,6 +992,67 @@ body.revealed .hero-stagger { opacity: 1; transform: translateY(0); }
 .checksums { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; word-break: break-all; }
 .checksums code { color: #cfd6ec; }
 
+/* OS tabs + Linux install */
+.os-tabs {
+  position: relative; display: flex; justify-content: center; gap: 6px;
+  width: fit-content; margin: -14px auto 28px; padding: 5px;
+  border-radius: 999px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+}
+.os-tab {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 20px; border-radius: 999px;
+  font-weight: 600; font-size: 14px; color: var(--muted);
+  transition: color 0.2s, background 0.2s;
+}
+.os-tab svg { width: 17px; height: 17px; }
+.os-tab:hover { color: #fff; }
+.os-tab.is-active { background: var(--grad); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+.os-tab:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.os-panel { position: relative; }
+.os-panel[hidden] { display: none; }
+.os-panel .download-notes { margin-bottom: 14px; }
+
+.linux-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 22px; }
+.linux-step-col {
+  padding: 24px 26px; border-radius: 18px;
+  background: rgba(9, 12, 22, 0.72); border: 1px solid var(--line);
+  min-width: 0;
+}
+.linux-step-col h3 { margin: 0 0 14px; font-family: "Space Grotesk", sans-serif; font-size: 18px; }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 14px; }
+.steps li { counter-increment: step; position: relative; padding-left: 38px; font-size: 14px; color: #cfd6eb; line-height: 1.55; min-width: 0; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: -1px;
+  width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center;
+  font: 700 12px "JetBrains Mono", monospace; color: #fff;
+  background: var(--grad);
+}
+.steps li > span { display: block; }
+.steps code, .linux-note code, .smartscreen-note code { font-size: 12.5px; color: #e8eeff; background: rgba(255, 255, 255, 0.06); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+.steps .code-box { margin-top: 10px; padding-right: 70px; overflow-x: visible; }
+.steps .code-box pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.step-hint { display: block; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.steps .code-box pre code { background: none; padding: 0; }
+
+.support-table-wrap { overflow-x: auto; margin-bottom: 22px; border-radius: 16px; border: 1px solid var(--line); background: rgba(9, 12, 22, 0.6); }
+.support-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.support-table caption { text-align: left; padding: 16px 18px 6px; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 16px; color: #fff; }
+.support-table th, .support-table td { padding: 11px 18px; text-align: left; border-top: 1px solid var(--line); }
+.support-table thead th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+.support-table tbody th { font-weight: 600; color: #e8eeff; }
+.support-table td.ok { color: #7ee2a8; }
+.support-table td.part { color: #ffcf6e; }
+.support-table .rec { margin-left: 6px; font: 700 10px "JetBrains Mono", monospace; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: var(--grad); color: #fff; vertical-align: 1px; }
+.linux-note { background: rgba(110, 160, 255, 0.08); border-color: rgba(110, 160, 255, 0.26); color: #cbdcff; }
+.linux-note svg { color: #8fb4ff; }
+.smartscreen-note a { color: #fff; text-decoration: underline; }
+
+@media (max-width: 960px) {
+  .linux-steps { grid-template-columns: 1fr; }
+}
+
 /* More Projects by Danny */
 .more-apps-section { padding-top: 28px; }
 .dma-group + .dma-group { margin-top: 38px; }

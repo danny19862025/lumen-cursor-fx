@@ -1,11 +1,12 @@
 {
   "name": "lumen-cursor-fx",
-  "version": "1.0.0",
-  "description": "System-wide cursor effects for Windows: click bursts, trails, ambient particles, spotlight and magnifier.",
+  "version": "1.1.0",
+  "description": "System-wide cursor effects for Windows and Linux: click bursts, trails, ambient particles, spotlight and magnifier.",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win",
+    "dist:linux": "electron-builder --linux",
     "capture": "electron tools/capture.js"
   },
   "keywords": [],
@@ -34,6 +35,9 @@
       "settings/**",
       "shared/**",
       "assets/**",
+      "linux/bridge.js",
+      "linux/kwin-effect/**",
+      "linux/kwin-script/**",
       "package.json"
     ],
     "directories": {
@@ -68,6 +72,53 @@
     "npmRebuild": false,
     "asarUnpack": [
       "node_modules/uiohook-napi/**"
-    ]
+    ],
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "category": "Utility",
+      "executableName": "lumen-cursor-fx",
+      "synopsis": "System-wide cursor effects",
+      "description": "Click bursts, glowing trails, ambient particles, companions and a spotlight drawn over every app.",
+      "desktop": {
+        "entry": {
+          "Name": "Lumen Cursor FX",
+          "StartupWMClass": "lumen-cursor-fx",
+          "Keywords": "cursor;mouse;effects;click;trail;spotlight;"
+        }
+      },
+      "extraFiles": [
+        {
+          "from": "linux/install.sh",
+          "to": "install.sh"
+        },
+        {
+          "from": "linux/uninstall.sh",
+          "to": "uninstall.sh"
+        },
+        {
+          "from": "assets/icon.png",
+          "to": "lumen-cursor-fx.png"
+        }
+      ],
+      "artifactName": "Lumen-Cursor-FX-${version}-linux-x64.${ext}"
+    },
+    "appImage": {
+      "artifactName": "Lumen-Cursor-FX-${version}-x86_64.AppImage"
+    },
+    "afterPack": "build/after-pack.js"
   }
 }

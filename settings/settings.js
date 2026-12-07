@@ -12,7 +12,7 @@
     coffee: 'https://buymeacoffee.com/danny1986',
     archeasy: 'https://github.com/danny19862025/ArchEasy',
   };
-  let S = null, LOOKS = P.LOOKS, hookOk = true, page = 'home';
+  let S = null, LOOKS = P.LOOKS, hookOk = true, page = 'home', PLAT = { platform: 'win32', bridge: null, kde: false };
   const syncers = [];
 
   // ---------- icons ----------
@@ -158,7 +158,9 @@
     clicks: { label: 'Clicks', icon: 'clicks', render() {
       const styles = { ...P.CLICK_STYLES };
       return [
-        !hookOk ? h(`<div class="note">The global mouse hook could not load, so click effects only work in the demo. Reinstall dependencies with <b>npm install</b>.</div>`) : null,
+        !hookOk ? h(PLAT.platform === 'linux'
+          ? `<div class="note">Lumen can't see clicks in this session. On Linux, click effects work on KDE Plasma (Wayland or X11) and on any X11 session. Other Wayland desktops only report clicks on X11 apps.</div>`
+          : `<div class="note">The global mouse hook could not load, so click effects only work in the demo. Reinstall dependencies with <b>npm install</b>.</div>`) : null,
         cardWithToggle('Left click', 'What happens when you left-click anywhere.', 'clicks.enabled', tiles('clicks.left', styles)),
         card('Right click', 'Give right-clicks their own personality.', tiles('clicks.right', styles)),
         grid2(
@@ -177,6 +179,11 @@
       ];
     } },
     magnifier: { label: 'Magnifier', icon: 'magnifier', render() {
+      if (PLAT.platform === 'linux') return [
+        cardWithToggle('Magnifier', PLAT.kde
+          ? `On Linux, Lumen uses KDE's built-in magnifier: a real zoom lens with no screen-sharing prompts. Press ${S.hotkeys.magnifier.replace(/\+/g, ' + ')} to open or close it, and Meta + = / Meta + − to zoom. Lens size is set in System Settings → Window Management → Desktop Effects → Magnifier.`
+          : 'On Linux the magnifier uses your desktop\'s own zoom. GNOME: Settings → Accessibility → Zoom (Super + Alt + 8). Lumen can\'t draw its own lens here because Linux has no way to hide the overlay from screen capture.', 'magnifier.enabled'),
+      ];
       return [
         cardWithToggle('Magnifier', 'A lens that follows your cursor and zooms in on whatever is underneath.', 'magnifier.enabled',
           tiles('magnifier.style', { lens: ['Lens', 'A clean lens with a glassy rim'], bubble: ['Bubble', 'A fisheye bulge'], pixel: ['Pixel loupe', 'A pixel grid plus the color under your cursor'] }),
@@ -211,6 +218,12 @@
     } },
     hotkeys: { label: 'Hotkeys', icon: 'hotkeys', render() {
       const names = { toggle: ['Effects on / off', 'Pause everything instantly'], spotlight: ['Spotlight', 'Dim the screen around your cursor'], magnifier: ['Magnifier', 'Open or close the lens'], demo: ['Play demo', 'Run the showcase animation'], surprise: ['Surprise me', 'Jump to a random look'] };
+      if (PLAT.bridge === 'kwin') {
+        const c = card('Global hotkeys', 'On KDE Plasma these shortcuts belong to KWin, so they work in every app. Change them in System Settings → Keyboard → Shortcuts → KWin (search for “Lumen”).');
+        const defs = { toggle: 'Ctrl+Alt+E', spotlight: 'Ctrl+Alt+S', magnifier: 'Ctrl+Alt+M', demo: 'Ctrl+Alt+D', surprise: 'Ctrl+Alt+R' };
+        for (const [k, [t, d]] of Object.entries(names)) c.append(line(t, d, h(`<span class="kbd">${defs[k].replace(/\+/g, ' + ')}</span>`)));
+        return [c];
+      }
       const c = card('Global hotkeys', 'Work from any app. Click a shortcut, then press the new key combination. Esc cancels.');
       for (const [k, [t, d]] of Object.entries(names)) c.append(line(t, d, recorder('hotkeys.' + k)));
       return [c];
@@ -316,5 +329,5 @@
   api.on('settings', (s) => { S = s; syncAll(); });
   api.on('fps', (fps) => { document.querySelector('#status span').textContent = S.enabled ? `Live · ${fps} fps` : 'Paused'; });
 
-  api.getSettings().then((r) => { S = r.settings; LOOKS = r.looks || LOOKS; hookOk = r.hookOk !== false; renderNav(); renderPage(); });
+  api.getSettings().then((r) => { S = r.settings; LOOKS = r.looks || LOOKS; hookOk = r.hookOk !== false; PLAT = { platform: r.platform || 'win32', bridge: r.bridge || null, kde: !!r.kde }; renderNav(); renderPage(); });
 })();

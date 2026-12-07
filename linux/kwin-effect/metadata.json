@@ -1,0 +1,14 @@
+{
+  "KPlugin": {
+    "Id": "lumencursorbridge",
+    "Name": "Lumen Cursor FX bridge",
+    "Description": "Passes the global cursor position, mouse buttons and hotkeys to Lumen Cursor FX. Loaded and unloaded by the app.",
+    "Category": "Accessibility",
+    "EnabledByDefault": false,
+    "License": "MIT",
+    "Version": "1.1.0"
+  },
+  "X-Plasma-API": "javascript",
+  "X-Plasma-MainScript": "code/main.js",
+  "KPackageStructure": "KWin/Effect"
+}

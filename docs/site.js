@@ -537,13 +537,65 @@
   const copyBuildBtn = document.getElementById('copyBuildBtn');
   if (copyBuildBtn) {
     copyBuildBtn.addEventListener('click', () => {
-      const cmd = `git clone https://github.com/${REPO}.git\ncd lumen-cursor-fx\nnpm install\nnpm start\nnpm run dist`;
+      const cmd = `git clone https://github.com/${REPO}.git\ncd lumen-cursor-fx\nnpm install\nnpm start\n${onLinux ? 'npm run dist:linux' : 'npm run dist'}`;
       navigator.clipboard?.writeText(cmd).then(() => {
         copyBuildBtn.textContent = 'Copied!';
         setTimeout(() => (copyBuildBtn.textContent = 'Copy'), 1800);
       }).catch(() => {});
     });
   }
+
+  // ---------- OS tabs (Windows / Linux downloads) ----------
+  const osTabs = [...document.querySelectorAll('.os-tab')];
+  function showOs(os, focus) {
+    osTabs.forEach((t) => {
+      const on = t.dataset.os === os;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !on;
+      if (on && focus) t.focus();
+    });
+  }
+  osTabs.forEach((t, i) => {
+    t.addEventListener('click', () => showOs(t.dataset.os));
+    t.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const next = osTabs[(i + (e.key === 'ArrowRight' ? 1 : osTabs.length - 1)) % osTabs.length];
+      showOs(next.dataset.os, true);
+    });
+  });
+  document.querySelectorAll('[data-os-tab]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    showOs(a.dataset.osTab);
+    document.getElementById('download')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+  if (location.hash === '#download-linux') showOs('linux');
+
+  // Linux visitors: lead with the Linux download
+  const ua = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent || '';
+  const onLinux = /linux/i.test(ua) && !/android/i.test(navigator.userAgent || '');
+  if (onLinux) {
+    showOs('linux');
+    const cta = document.querySelector('.hero-cta');
+    const linuxBtn = document.getElementById('heroLinuxBtn');
+    const winBtn = document.getElementById('heroInstallerBtn');
+    if (cta && linuxBtn && winBtn) {
+      linuxBtn.classList.replace('btn-glass', 'btn-primary');
+      winBtn.classList.replace('btn-primary', 'btn-glass');
+      cta.insertBefore(linuxBtn, cta.firstChild);
+      document.getElementById('heroPortableBtn')?.remove();
+    }
+  }
+
+  // copy buttons inside the Linux steps
+  document.querySelectorAll('.copy-btn[data-copy]').forEach((b) => b.addEventListener('click', () => {
+    navigator.clipboard?.writeText(b.dataset.copy).then(() => {
+      b.textContent = 'Copied!';
+      setTimeout(() => (b.textContent = 'Copy'), 1800);
+    }).catch(() => {});
+  }));
 
   // ---------- Live Latest GitHub Release Sync ----------
   function formatMB(bytes) {
@@ -556,11 +608,30 @@
       const ver = rel.tag_name;
       document.querySelectorAll('.release-version-label').forEach((el) => (el.textContent = `Download ${ver}`));
       const badge = document.getElementById('releaseBadgeText');
-      if (badge) badge.textContent = `${ver} · Windows 10 & 11 (x64) · Free & Open Source`;
+      if (badge) badge.textContent = `${ver} · Windows 10 & 11 · Linux · Free & Open Source`;
 
       const assets = rel.assets || [];
       const setup = assets.find((a) => /setup.*\.exe$/i.test(a.name));
       const portable = assets.find((a) => /portable.*\.exe$/i.test(a.name));
+      const appImage = assets.find((a) => /\.AppImage$/i.test(a.name));
+      const tarball = assets.find((a) => /linux.*\.tar\.gz$/i.test(a.name));
+      const linuxAsset = (a, ids, label) => {
+        if (!a) return;
+        const sz = formatMB(a.size);
+        document.getElementById(ids.link)?.setAttribute('href', a.browser_download_url);
+        const fn = document.getElementById(ids.name);
+        if (fn) fn.textContent = a.name;
+        const ds = document.getElementById(ids.size);
+        if (ds) ds.textContent = `${sz} · ${label}`;
+        const sha = document.getElementById(ids.sha);
+        if (sha && a.digest) sha.textContent = a.digest.replace(/^sha256:/, '');
+      };
+      linuxAsset(appImage, { link: 'dlAppImageLink', name: 'dlAppImageFilename', size: 'dlAppImageSize', sha: 'shaAppImage' }, 'Linux x86_64 · needs FUSE 2');
+      linuxAsset(tarball, { link: 'dlTarLink', name: 'dlTarFilename', size: 'dlTarSize', sha: 'shaTar' }, 'Linux x86_64');
+      if (appImage) {
+        const lm = document.getElementById('heroLinuxMeta');
+        if (lm) lm.textContent = `AppImage · ${formatMB(appImage.size)} · x64`;
+      }
 
       if (setup) {
         const sz = formatMB(setup.size);
